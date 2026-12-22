@@ -1,2 +1,50 @@
-# refyn
-BYOK AI writing assistant for Chrome: grammar correction, intelligent rewriting and multi-provider AI.
+# Refyn
+
+**Write better. Sound like yourself.**
+
+Refyn is a bring-your-own-key Chrome writing assistant. Correct grammar, refine sentences, and rewrite with your preferred AI model. No Refyn account, developer-controlled proxy, or subscription is required. Your chosen API provider may charge for usage.
+
+## Install the development build
+
+Requires Chrome 116+ and Node 20+ (for development only).
+
+1. Clone this private repository.
+2. Run `npm test` and `npm run build`. No dependency installation is required.
+3. Open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select the generated `dist/` folder.
+4. Pin Refyn. Open Settings, choose a provider, enter an enabled model ID and your personal API key, grant access to that provider and save.
+5. Use **Test connection** (sends a small AI request). Then paste or capture selected text, choose a mode and click **Refine text**.
+6. Review the result, optionally show the diff, copy it or replace a supported editable selection. Undo restores the exact prior content if it has not changed.
+
+## Features
+
+- Gemini, OpenAI, Groq, OpenRouter and Anthropic adapters; model IDs are user-configurable.
+- Grammar, professional, concise, academic, natural, confident, simplify, LinkedIn, email and custom modes.
+- Optional output language, word-level visual diff, copy, guarded replace/undo.
+- Popup and persistent Chrome side panel; selection access via toolbar action, right-click **Refine with Refyn**, or Alt+Shift+R (customizable in Chrome).
+- Light/dark theme and opt-in local history (20 entries).
+- Session-only credentials by default, optional device-local persistence, connection testing and key removal.
+- Fixed provider endpoints, optional host permissions, no background scanning or analytics.
+
+## Known limitations / beta release gate
+
+- The default API key lives in browser session storage; persistent storage is not encrypted. Do not use privileged/shared production keys. Use provider restrictions and budgets when possible.
+- No live provider key was supplied for development; all five adapters need an authenticated smoke check with a real account before release. Model availability and provider access policies vary.
+- The local execution environment did not have a functioning Chromium binary; the included browser smoke test was prepared but not passed here. Verify loading the unpacked build, optional permission prompts, clipboard, side panel, shortcut and right-click flow in Chrome.
+- Only main-frame selection and common native text inputs/textareas and single-text-node contenteditable are supported for replacement. Complex rich-text editors (including Google Docs), nested frames, restricted Chrome pages and password/sensitive fields may be unsupported. Copy is the fallback.
+- A passive floating toolbar, richer grammar lessons/personal-style profiles and a server-side credential vault are future enhancements. Refyn intentionally avoids permanent all-site permission.
+- This repository is a private development beta, not a published Chrome Web Store listing.
+
+## Development
+
+```sh
+npm run check
+npm test
+npm run build
+# Optional: after installing Playwright and Chromium:
+python tests/browser_smoke.py
+```
+
+The implementation uses Manifest V3, browser-native ES modules, HTML and CSS, and Node's built-in test runner. This dependency-free approach replaces the proposed React/Vite/TypeScript stack to make the beta easier to audit, install and maintain. No backend is required for the direct-BYOK prototype.
+See [AGENTS.md](AGENTS.md), [PRIVACY.md](PRIVACY.md), and [TESTING.md](TESTING.md).
+
+MIT license.
