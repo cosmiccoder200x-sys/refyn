@@ -17,6 +17,7 @@ with sync_playwright() as p, TemporaryDirectory() as profile:
     worker=context.service_workers[0] if context.service_workers else context.wait_for_event("serviceworker",timeout=15000)
     ext=worker.url.split("/")[2]
     options=context.new_page();options.goto(f"chrome-extension://{ext}/options.html")
+    options.locator("#consent").click();options.locator("#consentDone").wait_for()
     options.locator("#provider").select_option("gemini")
     options.locator("#model").fill("test-model")
     options.locator("#key").fill("test-only-key")

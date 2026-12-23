@@ -8,10 +8,10 @@ Refyn is a bring-your-own-key Chrome writing assistant. Correct grammar, refine 
 
 Requires Chrome 116+ and Node 20+ (for development only).
 
-1. Clone this private repository.
+1. Clone this repository.
 2. Run `npm test` and `npm run build`. No dependency installation is required.
 3. Open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select the generated `dist/` folder.
-4. Pin Refyn. Open Settings, choose a provider, enter an enabled model ID and your personal API key, grant access to that provider and save.
+4. Pin Refyn. Open Settings, accept the data notice, choose a provider, enter an enabled model ID and your personal API key, grant access to that provider and save.
 5. Use **Test connection** (sends a small AI request). Then paste or capture selected text, choose a mode and click **Refine text**.
 6. Review the result, optionally show the diff, copy it or replace a supported editable selection. Undo restores the exact prior content if it has not changed.
 
@@ -27,12 +27,12 @@ Requires Chrome 116+ and Node 20+ (for development only).
 
 ## Known limitations / beta release gate
 
-- The default API key lives in browser session storage; persistent storage is not encrypted. Do not use privileged/shared production keys. Use provider restrictions and budgets when possible.
+- The default API key lives in browser session storage; persistent storage is encrypted, but someone controlling the browser profile could still recover it. Do not use privileged/shared production keys. Use provider restrictions and budgets when possible.
 - No live provider key was supplied for development; all five adapters need an authenticated smoke check with a real account before release. Model availability and provider access policies vary.
 - The local execution environment did not have a functioning Chromium binary; the included browser smoke test was prepared but not passed here. Verify loading the unpacked build, optional permission prompts, clipboard, side panel, shortcut and right-click flow in Chrome.
 - Only main-frame selection and common native text inputs/textareas and single-text-node contenteditable are supported for replacement. Complex rich-text editors (including Google Docs), nested frames, restricted Chrome pages and password/sensitive fields may be unsupported. Copy is the fallback.
 - A passive floating toolbar, richer grammar lessons/personal-style profiles and a server-side credential vault are future enhancements. Refyn intentionally avoids permanent all-site permission.
-- This repository is a private development beta, not a published Chrome Web Store listing.
+- This repository is a development beta, not a published Chrome Web Store listing.
 
 ## Development
 

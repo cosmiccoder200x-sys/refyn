@@ -9,7 +9,7 @@ Build an original privacy-conscious Chrome extension that makes writing clearer,
 - popup.html, panel.html, options.html and src/editor.js, src/settings.js: explicit submission, accessible keyboard navigation, readable error and loading states, copy, preview, diff, undo, provider settings, opt-in history.
 - src/style.css: light default, dark optional, lavender accent #624EC2, restrained motion and compact UI.
 ## Privacy and security
-Session-only API key by default. Persistent local keys are optional and not encrypted. Restrict local storage to trusted contexts. No sync, logging credentials, analytics, automatic text uploads, arbitrary provider URLs or remote executable code. History off by default and deletable. Never include real keys in repository, fixtures, screenshots or logs.
+Session-only API key by default. Persistent local keys are optional; they and history are AES-GCM encrypted at rest. Require accepted data notice before capture, save or provider requests. Restrict local storage to trusted contexts. No sync, logging credentials, analytics, automatic text uploads, arbitrary provider URLs or remote executable code. History off by default and deletable. Never include real keys in repository, fixtures, screenshots or logs.
 ## Implementation phases
 1. Core prompt engine and provider adapters; mock unit tests.
 2. Privileged storage and messaging; permission and sender tests.

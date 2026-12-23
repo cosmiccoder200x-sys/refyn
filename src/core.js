@@ -1,8 +1,8 @@
 export const PROVIDERS = Object.freeze({
-  gemini:{name:"Google Gemini",origin:"https://generativelanguage.googleapis.com/*",hint:"gemini-2.5-flash",keyUrl:"https://aistudio.google.com/apikey"},
-  openai:{name:"OpenAI",origin:"https://api.openai.com/*",hint:"gpt-4.1-mini",keyUrl:"https://platform.openai.com/api-keys"},
-  groq:{name:"Groq",origin:"https://api.groq.com/*",hint:"llama-3.3-70b-versatile",keyUrl:"https://console.groq.com/keys"},
-  openrouter:{name:"OpenRouter",origin:"https://openrouter.ai/*",hint:"openai/gpt-4.1-mini",keyUrl:"https://openrouter.ai/keys"},
+  gemini:{name:"Google Gemini",origin:"https://generativelanguage.googleapis.com/*",hint:"gemini-3.5-flash-lite",keyUrl:"https://aistudio.google.com/apikey"},
+  openai:{name:"OpenAI",origin:"https://api.openai.com/*",hint:"gpt-6-luna",keyUrl:"https://platform.openai.com/api-keys"},
+  groq:{name:"Groq",origin:"https://api.groq.com/*",hint:"openai/gpt-oss-120b",keyUrl:"https://console.groq.com/keys"},
+  openrouter:{name:"OpenRouter",origin:"https://openrouter.ai/*",hint:"openai/gpt-6-luna",keyUrl:"https://openrouter.ai/keys"},
   anthropic:{name:"Anthropic",origin:"https://api.anthropic.com/*",hint:"Enter an enabled Claude model ID",keyUrl:"https://console.anthropic.com/settings/keys"}
 });
 export const MODES = Object.freeze({
