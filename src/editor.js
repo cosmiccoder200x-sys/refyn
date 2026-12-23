@@ -30,7 +30,7 @@ input.addEventListener("input",()=>{if(!busy)clearResult();update();});
 $("mode").addEventListener("change",update);
 $("clearInput").addEventListener("click",()=>{input.value="";selection=null;replaced=false;clearResult();status("Ready.");});
 $("settings").addEventListener("click",()=>chrome.runtime.openOptionsPage());
-$("openPanel")?.addEventListener("click",async()=>{try{const tab=await activeTab();await chrome.sidePanel.open({tabId:tab.id});if(input.value.trim())await chrome.storage.session.set({refynPending:selection&&input.value===selection.text?selection:{text:input.value,editable:false}});window.close();}catch{status("Open Refyn from the browser side panel.",true);}});
+$("openPanel")?.addEventListener("click",async()=>{try{const tab=await activeTab();await chrome.sidePanel.open({tabId:tab.id});if(input.value.trim())await chrome.storage.session.set({refynPending:selection&&input.value===selection.text?selection:{text:input.value,editable:false}});window.close();}catch{status("Open PolishT from the browser side panel.",true);}});
 function renderResult(){
   result.replaceChildren();
   if($("diff").checked){for(const part of diffWords(original,output)){const span=document.createElement("span");span.textContent=part.text;span.className="diff-"+part.type;result.append(span);}}

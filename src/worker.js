@@ -3,7 +3,7 @@ import {seal,unseal,isSealed} from "./vault.js";
 const trusted=chrome.storage.local.setAccessLevel({accessLevel:"TRUSTED_CONTEXTS"});
 const KEY="refynConfig",CONSENT="refynConsent",CONSENT_VERSION=1;
 const NEEDS_CONSENT=["SAVE","TEST","REWRITE","CAPTURE"];
-const CONSENT_ERROR="Open Refyn Settings and accept the data notice first.";
+const CONSENT_ERROR="Open PolishT Settings and accept the data notice first.";
 async function consented(){await trusted;return (await chrome.storage.local.get(CONSENT))[CONSENT]===CONSENT_VERSION;}
 async function config(){
   await trusted;
@@ -62,7 +62,7 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
 });
 chrome.runtime.onInstalled.addListener(details=>{
   if(details?.reason==="install")chrome.runtime.openOptionsPage();
-  chrome.contextMenus.removeAll(()=>chrome.contextMenus.create({id:"refyn",title:"Refine with Refyn",contexts:["selection"]}));
+  chrome.contextMenus.removeAll(()=>chrome.contextMenus.create({id:"refyn",title:"Refine with PolishT",contexts:["selection"]}));
 });
 async function openSelection(tab){
   if(!tab?.id)return;

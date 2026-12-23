@@ -1,4 +1,4 @@
-# Refyn engineering instructions
+# PolishT engineering instructions
 ## Product goal
 Build an original privacy-conscious Chrome extension that makes writing clearer, supports personal AI provider keys and preserves user intent. Use explicit user actions; never silently send a page's content. Minimize installation permissions.
 ## Architecture

@@ -1,6 +1,6 @@
 export async function send(type,extra={}){
   const response=await chrome.runtime.sendMessage({type,...extra});
-  if(!response?.ok)throw Error(response?.error||"Refyn could not complete the request.");
+  if(!response?.ok)throw Error(response?.error||"PolishT could not complete the request.");
   return response.data;
 }
 export const $=id=>document.getElementById(id);
