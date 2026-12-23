@@ -27,6 +27,10 @@ test("capture, replace and undo preserves original",()=>{
   assert.equal(send({type:"UNDO",token:s.token}).ok,true);
   assert.equal(element.value,"i am student");assert.equal(element.events,2);
 });
+test("email inputs report that capture is unsupported",()=>{
+  const {element,send}=harness();element.type="email";
+  const r=send({type:"CAPTURE"});assert.equal(r.ok,false);assert.match(r.error,/Email fields/);
+});
 test("stale text or invalid token cannot overwrite",()=>{
   const {element,send}=harness();const s=send({type:"CAPTURE"});
   assert.equal(send({type:"REPLACE",token:"other",text:"overwrite"}).ok,false);

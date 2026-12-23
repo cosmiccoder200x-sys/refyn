@@ -1,5 +1,6 @@
 import {MODES,PROVIDERS,diffWords,MAX_TEXT} from "./core.js";
 import {$,send,status,activeTab} from "./client.js";
+import {readHistory,writeHistory} from "./vault.js";
 let selection=null,output="",original="",busy=false,replaced=false;
 const input=$("input"), result=$("result");
 for(const [id,[name]] of Object.entries(MODES))$("mode").add(new Option(name,id));
@@ -19,17 +20,17 @@ function applySelection(s){
   if(s.error){status(s.error,true);return;}
   selection=s;input.value=s.text;replaced=false;clearResult();status(s.editable?"Editable selection captured. Review before replacing.":"Selection captured. Copy the result when ready.");
 }
-async function capture(){
+async function capture(quiet=false){
   if(busy)return;
   try{const tab=await activeTab();applySelection(await send("CAPTURE",{tabId:tab?.id}));}
-  catch{status("Select text on a supported webpage, then capture it. Chrome system pages and some editors are unavailable.",true);}
+  catch{if(!quiet)status("Select text on a supported webpage, then capture it. Chrome system pages and some editors are unavailable.",true);}
 }
-$("capture").addEventListener("click",capture);
+$("capture").addEventListener("click",()=>capture());
 input.addEventListener("input",()=>{if(!busy)clearResult();update();});
 $("mode").addEventListener("change",update);
 $("clearInput").addEventListener("click",()=>{input.value="";selection=null;replaced=false;clearResult();status("Ready.");});
 $("settings").addEventListener("click",()=>chrome.runtime.openOptionsPage());
-$("openPanel")?.addEventListener("click",async()=>{try{const tab=await activeTab();await chrome.sidePanel.open({tabId:tab.id});if(input.value.trim())await chrome.storage.session.set({refynPending:selection&&input.value===selection.text?selection:{text:input.value,editable:false}});window.close();}catch{status("Open Refyn from the browser side panel.",true);}});
+$("openPanel")?.addEventListener("click",async()=>{try{const tab=await activeTab();await chrome.sidePanel.open({tabId:tab.id});if(input.value.trim())await chrome.storage.session.set({refynPending:selection&&input.value===selection.text?selection:{text:input.value,editable:false}});window.close();}catch{status("Open PolishT from the browser side panel.",true);}});
 function renderResult(){
   result.replaceChildren();
   if($("diff").checked){for(const part of diffWords(original,output)){const span=document.createElement("span");span.textContent=part.text;span.className="diff-"+part.type;result.append(span);}}
@@ -44,8 +45,8 @@ $("rewrite").addEventListener("click",async()=>{
     output=await send("REWRITE",{input:{text:snapshot,mode:$("mode").value,custom:$("custom").value,language:$("language").value.trim()}});
     original=snapshot;renderResult();status("Rewrite ready. Review the result.");
     if((await chrome.storage.local.get("historyEnabled")).historyEnabled){
-      const h=(await chrome.storage.local.get("refynHistory")).refynHistory||[];
-      await chrome.storage.local.set({refynHistory:[{text:snapshot,output,mode:$("mode").value,time:Date.now()},...h].slice(0,20)});await renderHistory();
+      const h=await readHistory();
+      await writeHistory([{text:snapshot,output,mode:$("mode").value,time:Date.now()},...h].slice(0,20));await renderHistory();
     }
   }catch(e){status(e.message,true);}finally{busy=false;input.disabled=false;$("capture").disabled=false;$("clearInput").disabled=false;$("mode").disabled=false;$("rewrite").textContent="Refine text";update();}
 });
@@ -53,11 +54,11 @@ $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.write
 $("replace").addEventListener("click",async()=>{try{await send("REPLACE",{tabId:selection.tabId,token:selection.token,text:output});replaced=true;update();status("Replaced selected text. Undo is available.");}catch(e){status(e.message,true);}});
 $("undo").addEventListener("click",async()=>{try{await send("UNDO",{tabId:selection.tabId,token:selection.token});replaced=false;update();status("Original text restored.");}catch(e){status(e.message,true);}});
 async function renderHistory(){
-  const s=await chrome.storage.local.get(["historyEnabled","refynHistory"]);$("historySection").hidden=!s.historyEnabled;
+  const s=await chrome.storage.local.get("historyEnabled");const entries=s.historyEnabled?await readHistory():[];$("historySection").hidden=!s.historyEnabled;
   $("historyList").replaceChildren();
-  for(const h of s.refynHistory||[]){const b=document.createElement("button");b.className="history-item";b.textContent=h.text.slice(0,80);b.addEventListener("click",()=>{if(busy)return;selection=null;replaced=false;input.value=h.text;original=h.text;output=h.output;$("mode").value=h.mode;renderResult();status("Loaded a local history item.");});$("historyList").append(b);}
+  for(const h of entries){const b=document.createElement("button");b.className="history-item";b.textContent=h.text.slice(0,80);b.addEventListener("click",()=>{if(busy)return;selection=null;replaced=false;input.value=h.text;original=h.text;output=h.output;$("mode").value=h.mode;renderResult();status("Loaded a local history item.");});$("historyList").append(b);}
 }
 $("clearHistory").addEventListener("click",async()=>{await chrome.storage.local.remove("refynHistory");await renderHistory();});
 async function pending(){const {refynPending:s}=await chrome.storage.session.get("refynPending");if(s){if(busy){setTimeout(pending,300);return;}applySelection(s);await chrome.storage.session.remove("refynPending");}}
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==="session"&&changes.refynPending?.newValue&&document.body.dataset.surface==="panel")pending();});
-(async()=>{try{const s=await send("STATUS");$("providerStatus").textContent=s.configured?PROVIDERS[s.provider].name+" · key saved":"Connect AI provider";$("providerStatus").classList.toggle("connected",s.configured);document.documentElement.dataset.theme=(await chrome.storage.local.get("theme")).theme||"light";await renderHistory();if(document.body.dataset.surface==="panel")await pending();else await capture().catch(()=>{});}catch(e){status(e.message,true);}update();})();
+(async()=>{try{const s=await send("STATUS");$("providerStatus").textContent=s.configured?PROVIDERS[s.provider].name+" · key saved":s.consented?"Connect AI provider":"Open Settings to get started";$("providerStatus").classList.toggle("connected",s.configured);document.documentElement.dataset.theme=(await chrome.storage.local.get("theme")).theme||"light";await renderHistory();if(document.body.dataset.surface==="panel")await pending();else await capture(true);}catch(e){status(e.message,true);}update();})();

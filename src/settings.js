@@ -5,8 +5,13 @@ function providerChanged(){
   const p=PROVIDERS[$("provider").value];$("model").placeholder=p.hint;$("keyLink").href=p.keyUrl;$("key").value="";
 }
 $("provider").addEventListener("change",()=>{$("model").value="";providerChanged();});
+function showConsent(done){
+  $("consent").hidden=done;$("consentDone").hidden=!done;
+  for(const id of ["save","test","history"])$(id).disabled=!done;
+}
+$("consent").addEventListener("click",async()=>{try{await send("CONSENT");showConsent(true);status("Notice accepted. Connect your provider below.");}catch(e){status(e.message,true);}});
 async function refresh(){
-  const s=await send("STATUS");if(s.configured){$("provider").value=s.provider;providerChanged();$("model").value=s.model;$("remember").checked=s.remember;status("A key is saved. Enter a new key to change configuration.");}
+  const s=await send("STATUS");showConsent(s.consented);if(s.configured){$("provider").value=s.provider;providerChanged();$("model").value=s.model;$("remember").checked=s.remember;status("A key is saved. Enter a new key to change configuration.");}
   else {providerChanged();status("No key connected yet.");}
 }
 $("settingsForm").addEventListener("submit",async e=>{

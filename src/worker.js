@@ -1,18 +1,32 @@
 import {PROVIDERS,validateConfig,rewrite} from "./core.js";
+import {seal,unseal,isSealed} from "./vault.js";
 const trusted=chrome.storage.local.setAccessLevel({accessLevel:"TRUSTED_CONTEXTS"});
-const KEY="refynConfig";
-async function config(){await trusted;return (await chrome.storage.session.get(KEY))[KEY]||(await chrome.storage.local.get(KEY))[KEY];}
+const KEY="refynConfig",CONSENT="refynConsent",CONSENT_VERSION=1;
+const NEEDS_CONSENT=["SAVE","TEST","REWRITE","CAPTURE"];
+const CONSENT_ERROR="Open PolishT Settings and accept the data notice first.";
+async function consented(){await trusted;return (await chrome.storage.local.get(CONSENT))[CONSENT]===CONSENT_VERSION;}
+async function config(){
+  await trusted;
+  const current=(await chrome.storage.session.get(KEY))[KEY];if(current)return current;
+  const stored=(await chrome.storage.local.get(KEY))[KEY];if(!stored)return;
+  // Encrypt keys remembered by earlier development builds.
+  if(!isSealed(stored)){await chrome.storage.local.set({[KEY]:await seal(stored)});return stored;}
+  try{return await unseal(stored);}catch{return;}
+}
 async function invoke(message){
+  if(NEEDS_CONSENT.includes(message.type)&&!await consented())throw Error(CONSENT_ERROR);
   switch(message.type){
-    case "STATUS":{const c=await config();return c?{provider:c.provider,model:c.model,remember:!!c.remember,configured:true}: {configured:false};}
+    case "STATUS":{const c=await config();const ok=await consented();return c?{provider:c.provider,model:c.model,remember:!!c.remember,configured:true,consented:ok}: {configured:false,consented:ok};}
+    case "CONSENT":await trusted;await chrome.storage.local.set({[CONSENT]:CONSENT_VERSION});return true;
     case "SAVE": {
       const c=validateConfig(message.config);
       if(!await chrome.permissions.contains({origins:[PROVIDERS[c.provider].origin]}))throw Error("Allow access to your provider first.");
       await trusted;
       await chrome.storage.local.remove(KEY);
       await chrome.storage.session.remove(KEY);
-      const storage=c.remember?chrome.storage.local:chrome.storage.session;
-      await storage.set({[KEY]:{provider:c.provider,model:c.model,key:c.key.trim(),remember:!!c.remember}});
+      const record={provider:c.provider,model:c.model,key:c.key.trim(),remember:!!c.remember};
+      if(c.remember)await chrome.storage.local.set({[KEY]:await seal(record)});
+      else await chrome.storage.session.set({[KEY]:record});
       return true;
     }
     case "CLEAR":await trusted;await chrome.storage.local.remove([KEY,"refynHistory"]);await chrome.storage.session.remove(KEY);return true;
@@ -46,16 +60,17 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
   invoke(message).then(data=>respond({ok:true,data}),error=>respond({ok:false,error:error?.message||"Request failed."}));
   return true;
 });
-chrome.runtime.onInstalled.addListener(()=>{
-  chrome.contextMenus.removeAll(()=>chrome.contextMenus.create({id:"refyn",title:"Refine with Refyn",contexts:["selection"]}));
+chrome.runtime.onInstalled.addListener(details=>{
+  if(details?.reason==="install")chrome.runtime.openOptionsPage();
+  chrome.contextMenus.removeAll(()=>chrome.contextMenus.create({id:"refyn",title:"Refine with PolishT",contexts:["selection"]}));
 });
 async function openSelection(tab){
   if(!tab?.id)return;
   // Open synchronously from the user gesture; capture progressively.
   const opened=chrome.sidePanel.open({tabId:tab.id});
   await chrome.storage.session.remove("refynPending");
-  try{const selection=await capture(tab.id);await chrome.storage.session.set({refynPending:selection});}
-  catch(e){await chrome.storage.session.set({refynPending:{error:"Select text on a supported webpage, then try again."}});}
+  try{if(!await consented())throw Error(CONSENT_ERROR);const selection=await capture(tab.id);await chrome.storage.session.set({refynPending:selection});}
+  catch(e){await chrome.storage.session.set({refynPending:{error:e.message===CONSENT_ERROR?CONSENT_ERROR:"Select text on a supported webpage, then try again."}});}
   await opened;
 }
 chrome.contextMenus.onClicked.addListener((info,tab)=>{if(info.menuItemId==="refyn")openSelection(tab).catch(()=>{});});
