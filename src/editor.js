@@ -23,7 +23,11 @@ function applySelection(s){
 async function capture(quiet=false){
   if(busy)return;
   try{const tab=await activeTab();applySelection(await send("CAPTURE",{tabId:tab?.id}));}
-  catch{if(!quiet)status("Select text on a supported webpage, then capture it. Chrome system pages and some editors are unavailable.",true);}
+  catch(e){
+    if(quiet)return;
+    // The side panel cannot grant itself tab access; the context menu and shortcut can.
+    status(/cannot access|cannot be scripted/i.test(e.message)?"PolishT has no access to this tab yet. Select your text, then right-click it and choose Refine with PolishT, or use the keyboard shortcut (Alt+Shift+R by default). Chrome system pages are not supported.":e.message,true);
+  }
 }
 $("capture").addEventListener("click",()=>capture());
 input.addEventListener("input",()=>{if(!busy)clearResult();update();});
