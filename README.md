@@ -12,7 +12,7 @@ Requires Chrome 116+ and Node 20+ (for development only).
 2. Run `npm test` and `npm run build`. No dependency installation is required.
 3. Open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select the generated `dist/` folder.
 4. Pin PolishT. Open Settings, accept the data notice, choose a provider, enter an enabled model ID and your personal API key, grant access to that provider and save.
-5. Use **Test connection** (sends a small AI request). Then paste or capture selected text, choose a mode and click **Refine text**.
+5. Use **Test connection** (sends a small AI request). Then paste or capture selected text, choose a mode and click **Polish it**.
 6. Review the result, optionally show the diff, copy it or replace a supported editable selection. Undo restores the exact prior content if it has not changed.
 
 ## Features
@@ -20,7 +20,7 @@ Requires Chrome 116+ and Node 20+ (for development only).
 - Gemini, OpenAI, Groq, OpenRouter and Anthropic adapters; model IDs are user-configurable.
 - Grammar, professional, concise, academic, natural, confident, simplify, LinkedIn, email and custom modes.
 - Optional output language, word-level visual diff, copy, guarded replace/undo.
-- Popup and persistent Chrome side panel; selection access via toolbar action, right-click **Refine with PolishT**, or Alt+Shift+R (customizable in Chrome).
+- Popup and persistent Chrome side panel; selection access via toolbar action, right-click **Polish with PolishT**, or Alt+Shift+R (customizable in Chrome).
 - Light/dark theme and opt-in local history (20 entries).
 - Session-only credentials by default, optional device-local persistence, connection testing and key removal.
 - Fixed provider endpoints, optional host permissions, no background scanning or analytics.

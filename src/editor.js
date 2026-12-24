@@ -3,13 +3,18 @@ import {$,send,status,activeTab} from "./client.js";
 import {readHistory,writeHistory} from "./vault.js";
 let selection=null,output="",original="",busy=false,replaced=false;
 const input=$("input"), result=$("result");
-for(const [id,[name]] of Object.entries(MODES))$("mode").add(new Option(name,id));
+for(const [id,[name]] of Object.entries(MODES)){
+  $("mode").add(new Option(name,id));
+  const chip=document.createElement("button");chip.type="button";chip.textContent=name;chip.dataset.mode=id;
+  chip.addEventListener("click",()=>{$("mode").value=id;update();});$("modes").append(chip);
+}
 function update(){
   $("count").textContent=input.value.length+" / "+MAX_TEXT;
   $("rewrite").disabled=busy||!input.value.trim();
   $("copy").disabled=!output;
   $("replace").disabled=!output||!selection?.editable||input.value!==selection.text||replaced;
   $("undo").disabled=!replaced;
+  for(const chip of $("modes").children){chip.setAttribute("aria-pressed",String(chip.dataset.mode===$("mode").value));chip.disabled=busy;}
   $("customWrap").hidden=$("mode").value!=="custom";
   $("resultSection").hidden=!output;
   $("empty").hidden=!!output;
@@ -26,24 +31,23 @@ async function capture(quiet=false){
   catch(e){
     if(quiet)return;
     // The side panel cannot grant itself tab access; the context menu and shortcut can.
-    status(/cannot access|cannot be scripted/i.test(e.message)?"PolishT has no access to this tab yet. Select your text, then right-click it and choose Refine with PolishT, or use the keyboard shortcut (Alt+Shift+R by default). Chrome system pages are not supported.":e.message,true);
+    status(/cannot access|cannot be scripted/i.test(e.message)?"PolishT has no access to this tab yet. Select your text, then right-click it and choose Polish with PolishT, or use the keyboard shortcut (Alt+Shift+R by default). Chrome system pages are not supported.":e.message,true);
   }
 }
 $("capture").addEventListener("click",()=>capture());
 input.addEventListener("input",()=>{if(!busy)clearResult();update();});
-$("mode").addEventListener("change",update);
 $("clearInput").addEventListener("click",()=>{input.value="";selection=null;replaced=false;clearResult();status("Ready.");});
 $("settings").addEventListener("click",()=>chrome.runtime.openOptionsPage());
 $("openPanel")?.addEventListener("click",async()=>{try{const tab=await activeTab();await chrome.sidePanel.open({tabId:tab.id});if(input.value.trim())await chrome.storage.session.set({refynPending:selection&&input.value===selection.text?selection:{text:input.value,editable:false}});window.close();}catch{status("Open PolishT from the browser side panel.",true);}});
 function renderResult(){
   result.replaceChildren();
-  if($("diff").checked){for(const part of diffWords(original,output)){const span=document.createElement("span");span.textContent=part.text;span.className="diff-"+part.type;result.append(span);}}
-  else result.textContent=output;
+  for(const part of diffWords(original,output)){const span=document.createElement("span");span.textContent=part.text;span.className="diff-"+part.type;result.append(span);}
+  result.classList.toggle("show-removed",$("diff").checked);
   update();
 }
 $("diff").addEventListener("change",renderResult);
 $("rewrite").addEventListener("click",async()=>{
-  if(busy)return;busy=true;clearResult();update();input.disabled=true;$("capture").disabled=true;$("clearInput").disabled=true;$("mode").disabled=true;$("rewrite").textContent="Refining…";status("Sending your text to the selected AI provider…");
+  if(busy)return;busy=true;clearResult();update();input.disabled=true;$("capture").disabled=true;$("clearInput").disabled=true;$("rewrite").textContent="Polishing…";status("Sending your text to the selected AI provider…");
   const snapshot=input.value;
   try{
     output=await send("REWRITE",{input:{text:snapshot,mode:$("mode").value,custom:$("custom").value,language:$("language").value.trim()}});
@@ -52,7 +56,7 @@ $("rewrite").addEventListener("click",async()=>{
       const h=await readHistory();
       await writeHistory([{text:snapshot,output,mode:$("mode").value,time:Date.now()},...h].slice(0,20));await renderHistory();
     }
-  }catch(e){status(e.message,true);}finally{busy=false;input.disabled=false;$("capture").disabled=false;$("clearInput").disabled=false;$("mode").disabled=false;$("rewrite").textContent="Refine text";update();}
+  }catch(e){status(e.message,true);}finally{busy=false;input.disabled=false;$("capture").disabled=false;$("clearInput").disabled=false;$("rewrite").textContent="Polish it";update();}
 });
 $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(output);status("Copied to clipboard.");}catch{status("Clipboard unavailable. Select and copy the result manually.",true);}});
 $("replace").addEventListener("click",async()=>{try{await send("REPLACE",{tabId:selection.tabId,token:selection.token,text:output});replaced=true;update();status("Replaced selected text. Undo is available.");}catch(e){status(e.message,true);}});
