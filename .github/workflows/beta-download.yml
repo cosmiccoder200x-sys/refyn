@@ -1,0 +1,25 @@
+name: Package PolishT beta
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm run check && npm test && npm run build
+      - run: cd dist && zip -r ../PolishT-beta.zip .
+      - name: Publish beta ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view beta >/dev/null 2>&1; then
+            gh release create beta --target "$GITHUB_SHA" --title 'PolishT Beta' --notes 'Installation-ready Chrome extension beta. Extract the ZIP and load unpacked in Chrome.' --prerelease
+          fi
+          gh release upload beta PolishT-beta.zip --clobber
