@@ -77,7 +77,7 @@ export function extractText(provider,data) {
   return text.trim();
 }
 export function statusError(status){
-  return ({400:"Invalid request or model. Check your model ID.",401:"API key rejected. Check your key.",403:"Access denied. Check provider permissions and billing.",404:"Model not found. Choose a model enabled for your account.",429:"Provider rate or quota limit reached. Try again later."})[status]||"Provider request failed ("+status+").";
+  return ({400:"Request rejected. Check your API key and model ID.",401:"API key rejected. Check your key.",403:"Access denied. Check provider permissions and billing.",404:"Model not found. Choose a model enabled for your account.",429:"Provider rate or quota limit reached. Try again later."})[status]||"Provider request failed ("+status+").";
 }
 export async function rewrite(config,input,fetcher=fetch){
   const {url,options}=requestFor(config,input);
@@ -95,13 +95,16 @@ export async function rewrite(config,input,fetcher=fetch){
 }
 export function diffWords(a,b){
   const x=a.match(/\S+\s*|\s+/g)||[],y=b.match(/\S+\s*|\s+/g)||[];
-  if(x.length*y.length>250000)return [{type:"removed",text:a},{type:"added",text:b}];
+  // Words match even when the spacing after them differs; "same" parts carry the revised spacing.
+  const xw=x.map(t=>t.trim()),yw=y.map(t=>t.trim());
+  // Large enough for two full 12,000-character passages of ordinary prose.
+  if(x.length*y.length>9000000)return [{type:"removed",text:a},{type:"added",text:b}];
   const dp=Array.from({length:x.length+1},()=>new Uint16Array(y.length+1));
-  for(let i=x.length-1;i>=0;i--)for(let j=y.length-1;j>=0;j--)dp[i][j]=x[i]===y[j]?1+dp[i+1][j+1]:Math.max(dp[i+1][j],dp[i][j+1]);
+  for(let i=x.length-1;i>=0;i--)for(let j=y.length-1;j>=0;j--)dp[i][j]=xw[i]===yw[j]?1+dp[i+1][j+1]:Math.max(dp[i+1][j],dp[i][j+1]);
   const out=[];let i=0,j=0;
   const add=(type,text)=>{if(out.at(-1)?.type===type)out.at(-1).text+=text;else out.push({type,text});};
   while(i<x.length||j<y.length){
-    if(i<x.length&&j<y.length&&x[i]===y[j]){add("same",x[i++]);j++;}
+    if(i<x.length&&j<y.length&&xw[i]===yw[j]){add("same",y[j++]);i++;}
     else if(j<y.length&&(i===x.length||dp[i][j+1]>dp[i+1][j]))add("added",y[j++]);
     else add("removed",x[i++]);
   }return out;

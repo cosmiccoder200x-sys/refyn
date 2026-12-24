@@ -16,8 +16,9 @@ function update(){
   $("undo").disabled=!replaced;
   for(const chip of $("modes").children){chip.setAttribute("aria-pressed",String(chip.dataset.mode===$("mode").value));chip.disabled=busy;}
   $("customWrap").hidden=$("mode").value!=="custom";
-  $("resultSection").hidden=!output;
-  $("empty").hidden=!!output;
+  // Undo must stay reachable after the text is edited or a later rewrite fails.
+  $("resultSection").hidden=!output&&!replaced;
+  $("empty").hidden=!!output||replaced;
 }
 function clearResult(){output="";result.textContent="";update();}
 function applySelection(s){
@@ -69,4 +70,13 @@ async function renderHistory(){
 $("clearHistory").addEventListener("click",async()=>{await chrome.storage.local.remove("refynHistory");await renderHistory();});
 async function pending(){const {refynPending:s}=await chrome.storage.session.get("refynPending");if(s){if(busy){setTimeout(pending,300);return;}applySelection(s);await chrome.storage.session.remove("refynPending");}}
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==="session"&&changes.refynPending?.newValue&&document.body.dataset.surface==="panel")pending();});
-(async()=>{try{const s=await send("STATUS");$("providerStatus").textContent=s.configured?PROVIDERS[s.provider].name+" · key saved":s.consented?"Connect AI provider":"Open Settings to get started";$("providerStatus").classList.toggle("connected",s.configured);document.documentElement.dataset.theme=(await chrome.storage.local.get("theme")).theme||"light";await renderHistory();if(document.body.dataset.surface==="panel")await pending();else await capture(true);}catch(e){status(e.message,true);}update();})();
+async function refreshSettings(){
+  const s=await send("STATUS");
+  $("providerStatus").textContent=s.configured?PROVIDERS[s.provider].name+" · key saved":s.consented?"Connect AI provider":"Open Settings to get started";
+  $("providerStatus").classList.toggle("connected",s.configured);
+  document.documentElement.dataset.theme=(await chrome.storage.local.get("theme")).theme||"light";
+  await renderHistory();
+}
+// The side panel stays open while Settings changes, so follow those changes.
+chrome.storage.onChanged.addListener(changes=>{if(["refynConfig","refynConsent","theme","historyEnabled"].some(key=>key in changes))refreshSettings().catch(e=>status(e.message,true));});
+(async()=>{try{await refreshSettings();if(document.body.dataset.surface==="panel")await pending();else await capture(true);}catch(e){status(e.message,true);}update();})();

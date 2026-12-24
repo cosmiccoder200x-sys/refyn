@@ -35,3 +35,12 @@ test("diff preserves original and revised strings",()=>{
   assert.equal(d.filter(x=>x.type!=="added").map(x=>x.text).join(""),a);
   assert.equal(d.filter(x=>x.type!=="removed").map(x=>x.text).join(""),b);
 });
+test("diff ignores spacing-only differences so unchanged words stay unmarked",()=>{
+  const d=diffWords("This is the end","This is the end of it.");
+  assert.deepEqual(d.filter(x=>x.type!=="same").map(x=>x.type),["added"]);
+  assert.equal(d.filter(x=>x.type!=="removed").map(x=>x.text).join(""),"This is the end of it.");
+});
+test("diff marks only the changed word in a long passage",()=>{
+  const a="word ".repeat(2000)+"teh end",b="word ".repeat(2000)+"the end";
+  assert.deepEqual(diffWords(a,b).filter(x=>x.type==="added").map(x=>x.text),["the "]);
+});
