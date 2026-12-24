@@ -4,6 +4,14 @@
 
 PolishT is a bring-your-own-key Chrome writing assistant. Correct grammar, refine sentences, and rewrite with your preferred AI model. No PolishT account, developer-controlled proxy, or subscription is required. Your chosen API provider may charge for usage.
 
+![Fix grammar in one click](store/screenshots/1-fix-grammar.png)
+
+| Pick the tone | See what changed | Use your own key |
+|---|---|---|
+| ![Tone modes](store/screenshots/2-change-tone.png) | ![Removed words shown](store/screenshots/3-see-removed.png) | ![Settings](store/screenshots/4-your-own-key.png) |
+
+_Screenshots use sample text and a stubbed AI reply._
+
 ## Install the development build
 
 Requires Chrome 116+ and Node 20+ (for development only).
@@ -12,14 +20,14 @@ Requires Chrome 116+ and Node 20+ (for development only).
 2. Run `npm test` and `npm run build`. No dependency installation is required.
 3. Open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select the generated `dist/` folder.
 4. Pin PolishT. Open Settings, accept the data notice, choose a provider, enter an enabled model ID and your personal API key, grant access to that provider and save.
-5. Use **Test connection** (sends a small AI request). Then paste or capture selected text, choose a mode and click **Polish it**.
-6. Review the result, optionally show removed words, copy it or replace a supported editable selection. Undo restores the exact prior content if it has not changed.
+5. Use **Test connection** (sends a small AI request). Then type, paste or use selected text, pick a mode and click **Polish it**.
+6. Review the highlighted changes, optionally show removed words, copy it or replace a supported editable selection. Undo restores the exact prior content if it has not changed.
 
 ## Features
 
 - Gemini, OpenAI, Groq, OpenRouter and Anthropic adapters; model IDs are user-configurable.
 - Grammar, professional, concise, academic, natural, confident, simplify, LinkedIn, email and custom modes.
-- Optional output language, word-level visual diff, copy, guarded replace/undo.
+- Optional output language, highlighted word-level changes, copy, guarded replace/undo.
 - Popup and persistent Chrome side panel; selection access via toolbar action, right-click **Polish with PolishT**, or Alt+Shift+R (customizable in Chrome).
 - Light/dark theme and opt-in local history (20 entries).
 - Session-only credentials by default, optional device-local persistence, connection testing and key removal.
@@ -42,6 +50,8 @@ npm test
 npm run build
 # Optional: after installing Playwright and Chromium:
 python tests/browser_smoke.py
+# Regenerate the images in store/ (needs Playwright):
+python store/make_screenshots.py
 ```
 
 The implementation uses Manifest V3, browser-native ES modules, HTML and CSS, and Node's built-in test runner. This dependency-free approach replaces the proposed React/Vite/TypeScript stack to make the beta easier to audit, install and maintain. No backend is required for the direct-BYOK prototype.
