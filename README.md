@@ -4,6 +4,18 @@
 
 PolishT is a bring-your-own-key Chrome writing assistant. Correct grammar, refine sentences, and rewrite with your preferred AI model. No PolishT account, developer-controlled proxy, or subscription is required. Your chosen API provider may charge for usage.
 
+## Download and install (no coding required)
+
+[![Download PolishT Beta](https://img.shields.io/badge/Download-PolishT%20Beta-blue?style=for-the-badge)](https://github.com/cosmiccoder200x-sys/refyn/releases/download/beta/PolishT-beta.zip)
+
+1. Download the ZIP above and extract it to a permanent folder.
+2. Open `chrome://extensions` in Chrome 116 or newer.
+3. Enable **Developer mode** and click **Load unpacked**.
+4. Select the extracted folder containing `manifest.json`.
+5. Pin PolishT, open Settings, choose your AI provider and model, enter your own API key, accept the data notice, grant provider access and save. Test the connection.
+
+No Node.js, npm or build commands are required. Keep the extracted folder after installation. This is a beta distributed outside the Chrome Web Store. If the download is not yet available, check the [beta packaging workflow](https://github.com/cosmiccoder200x-sys/refyn/actions/workflows/beta-download.yml) or [releases](https://github.com/cosmiccoder200x-sys/refyn/releases).
+
 ![Fix grammar in one click](store/screenshots/1-fix-grammar.png)
 
 | Pick the tone | See what changed | Use your own key |
