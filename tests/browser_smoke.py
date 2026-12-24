@@ -27,7 +27,7 @@ with sync_playwright() as p, TemporaryDirectory() as profile:
     options.locator("#test").click();options.get_by_text("Connection successful.",exact=True).wait_for()
     panel=context.new_page();panel.goto(f"chrome-extension://{ext}/panel.html")
     panel.locator("#input").fill("i am student")
-    panel.locator("#rewrite").click();panel.locator("#result").get_by_text("I am a student.",exact=True).wait_for()
+    panel.locator("#rewrite").click();panel.wait_for_function("document.querySelector('#result').innerText==='I am a student.'")
     panel.locator("#diff").check();assert panel.locator(".diff-added").count()>0
     panel.screenshot(path="/tmp/refyn-panel.png")
     # Test actual page content script selection/replace/undo in an isolated page.

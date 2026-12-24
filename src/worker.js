@@ -62,7 +62,7 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
 });
 chrome.runtime.onInstalled.addListener(details=>{
   if(details?.reason==="install")chrome.runtime.openOptionsPage();
-  chrome.contextMenus.removeAll(()=>chrome.contextMenus.create({id:"refyn",title:"Refine with PolishT",contexts:["selection"]}));
+  chrome.contextMenus.removeAll(()=>chrome.contextMenus.create({id:"refyn",title:"Polish with PolishT",contexts:["selection"]}));
 });
 async function openSelection(tab){
   if(!tab?.id)return;
