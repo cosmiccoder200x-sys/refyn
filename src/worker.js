@@ -70,7 +70,10 @@ async function openSelection(tab){
   const opened=chrome.sidePanel.open({tabId:tab.id});
   await chrome.storage.session.remove("refynPending");
   try{if(!await consented())throw Error(CONSENT_ERROR);const selection=await capture(tab.id);await chrome.storage.session.set({refynPending:selection});}
-  catch(e){await chrome.storage.session.set({refynPending:{error:e.message===CONSENT_ERROR?CONSENT_ERROR:"Select text on a supported webpage, then try again."}});}
+  catch(e){
+    const blocked=/cannot access|cannot be scripted|receiving end/i.test(e.message);
+    await chrome.storage.session.set({refynPending:{error:blocked?"PolishT cannot read this page. Copy the text and paste it here instead.":e.message}});
+  }
   await opened;
 }
 chrome.contextMenus.onClicked.addListener((info,tab)=>{if(info.menuItemId==="refyn")openSelection(tab).catch(()=>{});});

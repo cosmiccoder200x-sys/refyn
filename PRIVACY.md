@@ -1,4 +1,4 @@
-# PolishT privacy disclosure — development beta
+# PolishT privacy policy
 PolishT has no developer-operated server, analytics or advertising in this build.
 - **Submitted text:** When you click Polish it or Test connection, PolishT sends the submitted text, selected editing instructions and model ID over HTTPS to the AI provider you selected. That provider processes the request under its own policies. PolishT does not control provider retention or charges.
 - **Credentials:** The user-entered API key is included in the provider authentication header. By default it is held in Chrome session storage, cleared on restart, reload or disable. Opt-in remembering stores the key locally in the Chrome profile, encrypted with AES-GCM. No key synchronization is used.
